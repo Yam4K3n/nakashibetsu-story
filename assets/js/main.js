@@ -653,6 +653,8 @@ function fitPinLabel(b){
 if(window.ResizeObserver){const labRO=new ResizeObserver(es=>es.forEach(e=>fitPinLabel(e.target.closest(".pin"))));mapBox.querySelectorAll(".pin-label").forEach(l=>labRO.observe(l))}
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",()=>[80,400].forEach(t=>setTimeout(()=>fitPinLabel(mapBox.querySelector('.pin[aria-pressed="true"]')),t)));
 mapBox.addEventListener("pointerover",e=>{const b=e.target.closest(".pin");if(b)fitPinLabel(b)});
+// 選択したピンは拡大する（0.4秒）。拡大し終わった大きさで寄せ直す
+mapBox.addEventListener("transitionend",e=>{if(e.propertyName==="transform"&&e.target.classList&&e.target.classList.contains("pin"))fitPinLabel(e.target)});
 mapBox.addEventListener("click",e=>{const b=e.target.closest(".pin");if(b)selectSpot(b.dataset.id)});
 spotIdx.addEventListener("click",e=>{const b=e.target.closest("button");if(b)selectSpot(b.dataset.id)});
 

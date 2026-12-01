@@ -229,6 +229,22 @@ const SITE = {
       instagram: "https://www.instagram.com/p/DgACLgwzBzE/",
       published: "",
       places: ["yumenomori"]
+    },
+    {
+      id: "ep-11", no: "11",
+      title: "丸山公園", titleEn: "MARUYAMA PARK",
+      category: "FIND", categoryJa: "違いを探す",   // カテゴリは仮（EP.08〜10 と同じ）
+      copy: "何気ない場所に、忘れていた景色がある。",
+      lead: "木々に囲まれた道を歩き、ふと空を見上げる。\nいつもそこにあったはずの風景が、今日は少し違って見えた。\n季節の移ろいとともに、故郷の新しい表情を見つけていく。",
+      draft: false,
+      image: "assets/img/episodes/ep-11-maruyama.webp",
+      imageAlt: "冬木立と雲の広がる空の下、丸山公園の橋の上に立って空を見上げる人物",
+      imageKeep: [0.36, 0.63, 0.56, 0.975],   // 人物の全身と橋の中央
+      scene: "field",
+      tiktok: "https://www.tiktok.com/@nakashibetsu_story/video/7712759549668625684",
+      instagram: "https://www.instagram.com/p/DgPSoBfzZJ2/",
+      published: "",
+      places: ["maruyama"]
     }
   ],
 
@@ -426,6 +442,25 @@ const SITE = {
       mapQuery: "道立ゆめの森公園 北海道標津郡中標津町北中2番5号",
       lat: null, lng: null,
       schematic: [62, 82]
+    },
+    {
+      id: "maruyama", no: "11",
+      name: "中標津町丸山公園", nameEn: "Maruyama Park",
+      cat: "NATURE", scene: "field",
+      image: "assets/img/places/maruyama.webp", imageAlt: "冬木立と雲の広がる空の下、丸山公園の橋の上に立って空を見上げる人物",
+      imageKeep: [0.36, 0.63, 0.56, 0.975],  // 人物の全身と橋の中央
+      desc: "町の中にありながら、ゆったりとした時間が流れる丸山公園。\n木々の間を歩き、橋の上でふと立ち止まる。\n見上げた空も、季節とともに変わっていく風景も。\n何気ない場所にこそ、故郷の魅力が隠れているのかもしれない。",
+      draft: false,
+      address: "北海道標津郡中標津町丸山2丁目",
+      hours: null, closed: null, price: null, access: null, parking: null, phone: null,
+      official: "https://www.nakashibetsu.jp/shisetsu_koutsu/shisetsu/kankou_kouen/maruyamapark/", officialLabel: "中標津町 施設案内",
+      sns: null,
+      ref: null,
+      notice: "施設の利用状況は、訪問前に公式情報をご確認ください。",
+      checkedAt: null,
+      mapQuery: "中標津町丸山公園 北海道標津郡中標津町丸山2丁目",
+      lat: null, lng: null,
+      schematic: [16, 44]
     }
   ]
 };

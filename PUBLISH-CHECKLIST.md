@@ -95,7 +95,8 @@
 - [ ] TikTok `@nakashibetsu_story` が開く
 - [ ] Instagram `@nakashibetsu_story` が開く
 - [ ] 情報提供フォーム（Googleフォームなど）を作ったら `links.form` に URL を入れる（入れるまでボタンは非表示）
-- [ ] お問い合わせ先を決めたら `links.contact` に URL を入れる（入れるまでフッターの Contact は非表示）
+- [x] お問い合わせ先 `links.contact` を制作者の個人サイト（#contact）に設定（ABOUT とフッターの2か所に表示）
+- [ ] 公開後、ABOUT とフッターのリンクから個人サイトのお問い合わせ欄が開くことを実機で確認した
 
 ## 写真のクレジット（PHOTO CREDITS）
 

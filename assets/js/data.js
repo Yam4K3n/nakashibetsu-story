@@ -27,7 +27,7 @@ const SITE = {
     tiktok: "https://www.tiktok.com/@nakashibetsu_story",
     instagram: "https://www.instagram.com/nakashibetsu_story/",
     form: "",      // 情報提供フォーム（Googleフォーム等）のURL。空欄の間はボタン自体を表示しません
-    contact: ""    // お問い合わせ先のURL。空欄の間はフッターの Contact を表示しません
+    contact: "https://yam4k3n.github.io/Y4maguchi-K3nto/#contact"    // 制作者（山口健斗）の個人サイトのお問い合わせ欄。ABOUT の CREATOR / CONTACT とフッターの CONTACT のリンク先。空欄にすると両方とも非表示
   },
 
   /* ページ固定の写真・映像（パスを入れるだけで差し替わります） */

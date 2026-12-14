@@ -805,10 +805,11 @@ sheet.addEventListener("keydown",e=>{
    LINKS / 準備中の扱い
    ========================================================= */
 document.querySelectorAll("[data-sns]").forEach(a=>{const u=SITE.links[a.dataset.sns];if(u)a.href=u});
-const formBtn=document.getElementById("formBtn"),contactLink=document.getElementById("contactLink");
+const formBtn=document.getElementById("formBtn");
 // 情報提供フォーム・お問い合わせは、URLを設定したときだけ表示（未設定のボタンは出さない）
 if(SITE.links.form){formBtn.href=SITE.links.form;formBtn.target="_blank";formBtn.rel="noopener";formBtn.hidden=false}
-if(SITE.links.contact){contactLink.href=SITE.links.contact;contactLink.target="_blank";contactLink.rel="noopener";document.getElementById("contactItem").hidden=false}
+// お問い合わせ（制作者の個人サイト）：ABOUT とフッターの2か所。links.contact を空にすると両方とも隠す
+document.querySelectorAll("[data-contact]").forEach(a=>{const box=a.closest("li,dd");if(SITE.links.contact){a.href=SITE.links.contact;a.target="_blank";a.rel="noopener noreferrer";box.hidden=false}else box.hidden=true});
 
 const toast=document.getElementById("toast");let tt;
 function say(m){toast.textContent=m;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove("show"),3200)}

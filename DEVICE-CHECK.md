@@ -434,3 +434,11 @@ PC 1440／1280、iPad 1024×1366、タブレット 768、iPhone SE 375／iPhone 
 - 写真の配置：264/264 × 3 グループ合格。ABOUT・JOIN・フッターは前回と画素単位で同一
 
 未確認：実機の iPhone（Safari）・Android（Chrome）、Safari（WebKit）、Firefox。
+
+## 2026-12-14（制作者へのお問い合わせ導線）
+
+- ABOUT「CREATOR / CONTACT ↗」とフッター PROJECT 欄「CONTACT ↗」の2か所（重複なし）。リンク先 https://yam4k3n.github.io/Y4maguchi-K3nto/#contact（個人サイトのソースに id="contact" があることを確認）
+- 9画面幅（PC 1440/1280、iPad、iPhone SE/15 相当、Android 412/360、幅320、横向き844）で、表示・最前面で押せること・クリック／タップで新しいタブに開くこと・元ページへの参照なし（noopener）・横はみ出しなし・JSエラーなし：109項目すべて合格。JS無効でも2か所表示
+- 既存機能の自動テスト：537項目合格（残り3項目は比較用データの基準ずれで、データは contact 以外前回と同一であることを差分で確認）。JOIN は前回と画素単位で同一
+
+未確認：実機の iPhone（Safari）・Android（Chrome）、Safari（WebKit）、Firefox。

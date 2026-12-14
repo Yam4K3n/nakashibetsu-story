@@ -245,6 +245,43 @@ const SITE = {
       instagram: "https://www.instagram.com/p/DgPSoBfzZJ2/",
       published: "",
       places: ["maruyama"]
+    },
+    {
+      id: "ep-12", no: "12",
+      title: "むらかみうどん", titleEn: "MURAKAMI UDON",
+      category: "MEET", categoryJa: "人に会う",   // 飲食店の回は EP.04〜07 と同じ（スポットのカテゴリは FOOD & DRINK）
+      copy: "この街で、また食べたくなる一杯に出会った。",
+      lead: "箸で持ち上げた、つややかな麺。\n一杯に込められた、作り手のこだわり。\n帰ってきた故郷には、まだ知らないおいしさがあった。",
+      draft: false,
+      image: "assets/img/episodes/ep-12-murakami-udon.webp",   // 依頼者提供の写真をそのまま使用（409×512px）
+      imageAlt: "箸で持ち上げたつややかなうどんの麺と、器の中の麺",
+      imageKeep: [0.30, 0.12, 0.92, 0.55],   // 持ち上げた麺
+      scene: "food",
+      tiktok: "https://www.tiktok.com/@nakashibetsu_story/video/7715386058581560597",
+      instagram: "https://www.instagram.com/p/DghcH5FTO38/",
+      published: "",
+      places: ["murakami-udon"]
+    },
+    /* ===== 番外編（SPECIAL EPISODE）=====
+       special: true の作品は話数に数えず（EP.13 にしない）、「SPECIAL」と表示します。
+       related：関連エピソードの id（詳細画面でリンク。関連先の回にも自動でこの番外編へのリンクが付きます）
+       instagram: null ＝ Instagram の投稿なし（ボタンを表示しない） */
+    {
+      id: "sp-winter-kaiyodai", no: "SP", special: true,
+      title: "冬の開陽台", titleEn: "WINTER KAIYODAI",
+      category: "SPECIAL", categoryJa: "番外編",
+      copy: "同じ場所なのに、まるで違う世界だった。",
+      lead: "かつて訪れた、あの開陽台へ。\n雪に包まれた大地と、冬の静けさ。\n季節が変われば、見慣れた景色も新しくなる。\nまだ知らなかった故郷が、ここにもあった。",
+      draft: false,
+      image: "assets/img/episodes/sp-winter-kaiyodai.webp",   // 依頼者提供の写真をそのまま使用（409×512px）
+      imageAlt: "雪の積もった開陽台の柵の前に立ち、雪原と遠くの大地を眺める人物の後ろ姿",
+      imageKeep: [0.06, 0.30, 0.60, 0.97],   // 人物の後ろ姿と、手前の柵・雪原
+      scene: "snow",
+      tiktok: "https://www.tiktok.com/@nakashibetsu_story/video/7717984314096471302",
+      instagram: null,
+      published: "",
+      related: ["ep-03"],
+      places: ["kaiyodai"]
     }
   ],
 
@@ -314,6 +351,11 @@ const SITE = {
       checkedAt: null,
       mapQuery: "開陽台展望館 北海道中標津町俣落2256-17",
       lat: null, lng: null,   // 座標は未確認のため空欄（Googleマップは mapQuery で検索）
+      /* 季節のお知らせ（期間を過ぎると自動で表示されなくなります） */
+      seasonal: [
+        { text: "開陽台展望館は冬季休館中です（2026年11月2日〜2027年4月下旬）。展望館の屋上は通年開放とされています。冬は道路・天候・除雪の状況を、訪問前にご確認ください。",
+          url: "https://www.nakashibetsu.jp/topics/6031/", label: "中標津町のお知らせ", from: "2026-11-02", until: "2027-04-30" }
+      ],
       schematic: [26, 17]
     },
     {
@@ -461,6 +503,27 @@ const SITE = {
       mapQuery: "中標津町丸山公園 北海道標津郡中標津町丸山2丁目",
       lat: null, lng: null,
       schematic: [16, 44]
+    },
+    {
+      id: "murakami-udon", no: "12",
+      name: "むらかみうどん", nameEn: "Murakami Udon",
+      cat: "FOOD", scene: "food",
+      image: "assets/img/places/murakami-udon.webp", imageAlt: "箸で持ち上げたつややかなうどんの麺と、器の中の麺",
+      imageKeep: [0.30, 0.12, 0.92, 0.55],   // 持ち上げた麺
+      desc: "中標津の街なかで出会った、本場讃岐うどんの専門店。\nつややかな麺に、丁寧に仕上げられた一杯。\n何を食べようかと迷う時間さえ、楽しみのひとつ。\nこの街には、まだまだ出会っていない味がある。",
+      draft: false,
+      address: "北海道標津郡中標津町東2条北1丁目1-11",
+      hours: "11:00〜15:00（麺がなくなり次第終了）",
+      closed: "水曜日",
+      price: null, access: null, parking: null, phone: null,
+      official: "https://murakamiudon.com/", officialLabel: "むらかみうどん 公式サイト",
+      sns: null,
+      ref: null,
+      notice: "営業日程は変わることがあります。訪問前に公式サイトで最新情報をご確認ください。",
+      checkedAt: null,
+      mapQuery: "むらかみうどん 北海道標津郡中標津町東2条北1丁目1-11",
+      lat: null, lng: null,
+      schematic: [52, 28]
     }
   ]
 };

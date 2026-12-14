@@ -112,14 +112,14 @@ a{color:var(--moss)}
   if (h.videoMobile) await media("ファーストビュー動画（スマホ）", h.videoMobile, "media.hero.videoMobile"); else add("info", "ファーストビュー動画（スマホ）：未設定（任意）", "空欄の場合はPC用の動画を使います。");
   await media("ファーストビュー静止画（ポスター）", h.poster, "media.hero.poster");
   for (const [k, label] of [["prologue-portrait","プロローグ縦写真"],["prologue-wide","プロローグ横写真"],["about","ABOUTの写真"]]) await media(label, SITE.media[k]?.src, `media["${k}"].src`);
-  for (const e of SITE.episodes) await media(`EP.${e.no} ポスター`, e.image, `episodes（${e.id}）の image`);
+  for (const e of SITE.episodes) await media(`${e.special ? "SPECIAL" : "EP." + e.no} ポスター`, e.image, `episodes（${e.id}）の image`);
   for (const p of SITE.places) await media(`スポット「${p.name}」の写真`, p.image, `places（${p.id}）の image`);
 
   /* ---------- 4. エピソード ---------- */
-  sec("4. エピソード情報", `全${SITE.episodes.length}話（トップページには最新${SITE.homeEpisodes || 4}本）`);
+  sec("4. エピソード情報", `全${SITE.episodes.filter(e => !e.special).length}話${SITE.episodes.some(e => e.special) ? "＋番外編" + SITE.episodes.filter(e => e.special).length : ""}（トップページには最新${SITE.homeEpisodes || 4}本）`);
   const ids = SITE.episodes.map(e => e.id), nos = SITE.episodes.map(e => e.no);
   add(new Set(ids).size === ids.length ? "ok" : "ng", "エピソードIDの重複なし", ids.join(" / "));
-  add(new Set(nos).size === nos.length ? "ok" : "ng", "話数（no）の重複なし", nos.map(n => "EP." + n).join(" / "));
+  add(new Set(nos).size === nos.length ? "ok" : "ng", "話数（no）の重複なし", SITE.episodes.map(e => e.special ? "SPECIAL" : "EP." + e.no).join(" / "));
   const ttIds = SITE.episodes.map(e => (String(e.tiktok || "").match(/\/video\/(\d+)/) || [])[1]).filter(Boolean);
   const igIds = SITE.episodes.map(e => (String(e.instagram || "").match(/\/(?:reel|p)\/([\w-]+)/) || [])[1]).filter(Boolean);
   add(new Set(ttIds).size === ttIds.length ? "ok" : "ng", "TikTok投稿URLの重複なし（取り違え防止）", `${ttIds.length}件`);
@@ -130,15 +130,16 @@ a{color:var(--moss)}
   for (const e of SITE.episodes) {
     const miss = [];
     if (!e.tiktok) miss.push("TikTok投稿URL");
-    else if (!/^https:\/\/www\.tiktok\.com\/@nakashibetsu_story\/video\/\d+/.test(e.tiktok)) add("ng", `EP.${e.no} TikTok URLの形式`, `<code>${esc(e.tiktok)}</code>`);
-    if (!e.instagram) miss.push("Instagram投稿URL");
-    else if (!/^https:\/\/www\.instagram\.com\/(reel|p)\/[\w-]+\/?$/.test(e.instagram)) add("ng", `EP.${e.no} Instagram URLの形式`, `<code>${esc(e.instagram)}</code>`);
+    else if (!/^https:\/\/www\.tiktok\.com\/@nakashibetsu_story\/video\/\d+/.test(e.tiktok)) add("ng", `${e.special ? "SPECIAL" : "EP." + e.no} TikTok URLの形式`, `<code>${esc(e.tiktok)}</code>`);
+    if (e.instagram === null) { /* 投稿なし（ボタンを表示しない） */ }
+    else if (!e.instagram) miss.push("Instagram投稿URL");
+    else if (!/^https:\/\/www\.instagram\.com\/(reel|p)\/[\w-]+\/?$/.test(e.instagram)) add("ng", `${e.special ? "SPECIAL" : "EP." + e.no} Instagram URLの形式`, `<code>${esc(e.instagram)}</code>`);
     if (!e.copy) miss.push("メインコピー（copy）");
     if (!e.published) miss.push("公開日");
     if (e.draft) miss.push("紹介文が仮（draft: true）");
     const badPlace = (e.places || []).filter(id => !SITE.places.some(p => p.id === id));
-    if (badPlace.length) add("ng", `EP.${e.no}「${e.title}」：存在しないスポットID`, badPlace.join(", "));
-    add(miss.length ? "warn" : "ok", `EP.${e.no}「${e.title}」`, miss.length ? "未入力：" + miss.join("、") : "すべて入力済み");
+    if (badPlace.length) add("ng", `${e.special ? "SPECIAL" : "EP." + e.no}「${e.title}」：存在しないスポットID`, badPlace.join(", "));
+    add(miss.length ? "warn" : "ok", `${e.special ? "SPECIAL" : "EP." + e.no}「${e.title}」`, miss.length ? "未入力：" + miss.join("、") : "すべて入力済み");
   }
 
   /* ---------- 5. スポット ---------- */

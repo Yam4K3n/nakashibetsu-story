@@ -499,7 +499,14 @@ function watchFrames(root=document){root.querySelectorAll(".frame").forEach(f=>{
 // スポット→登場エピソード は episodes[].places から自動で作るので、二重に書く必要はありません
 const PLACE_EPS = Object.fromEntries(SITE.places.map(p => [p.id, SITE.episodes.filter(e => (e.places||[]).includes(p.id))]));
 const EPISODES_NEW = [...SITE.episodes].reverse();
-const LATEST = EPISODES_NEW[0];
+/* 番外編（special: true）は話数に数えない。LATEST ラベルは通常回の最新話に付け、番外編には SPECIAL ラベルを付ける */
+const NUMBERED = SITE.episodes.filter(e => !e.special), SPECIALS = SITE.episodes.filter(e => e.special);
+const LATEST = NUMBERED[NUMBERED.length-1];
+const epNo = e => e.special ? "SPECIAL" : `EP.${e.no}`;                 // 本文・リンクでの呼び方
+const epBig = e => e.special ? "SP" : `EP.${e.no}`;                     // ポスター左上の大きな表示
+const epCredit = e => e.special ? "SPECIAL EPISODE" : `EPISODE ${e.no}`; // ポスター下のクレジット
+const epCount = () => `全${NUMBERED.length}話${SPECIALS.length?`＋番外編${SPECIALS.length}`:""}`;
+const SPB = e => e.special ? '<span class="p-badge p-sp">SPECIAL</span>' : "";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[ch]));
 function gmapsURL(p){
   if(p.lat!=null && p.lng!=null) return `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
@@ -527,18 +534,18 @@ function storyCard(ep){
   const pls=(ep.places||[]).map(id=>PL[id]).filter(Boolean);
   return `<article class="story rv"><a class="story-link" href="#${ep.id}" data-open="${ep.id}">
     <figure class="frame poster" data-scene="${ep.scene}" data-seed="${ep.id}" data-src="${esc(ep.image)}" data-alt="${esc(ep.imageAlt||ep.title)}" data-keep="${esc((ep.imageKeep||[]).join(","))}">
-      <div class="poster-ui" aria-hidden="true"><span class="p-ep">EP.${ep.no}</span><span class="p-tags">${ep===LATEST?'<span class="p-badge">LATEST</span>':""}${PH(ep.image)}</span>
-      ${posterTitle(ep)}<span class="p-credit">NAKASHIBETSU URASHIMA STORY<br>EPISODE ${ep.no}${ep.titleEn?` — ${esc(ep.titleEn)}`:""}</span></div>
+      <div class="poster-ui" aria-hidden="true"><span class="p-ep">${epBig(ep)}</span><span class="p-tags">${ep===LATEST?'<span class="p-badge">LATEST</span>':""}${SPB(ep)}${PH(ep.image)}</span>
+      ${posterTitle(ep)}<span class="p-credit">NAKASHIBETSU URASHIMA STORY<br>${epCredit(ep)}${ep.titleEn?` — ${esc(ep.titleEn)}`:""}</span></div>
     </figure>
     <div class="story-meta"><p class="story-cat"><span>${esc(ep.category)}</span>${esc(ep.categoryJa)}</p>
-      <h3 class="story-title"><span class="sr">EP.${ep.no} </span>${esc(ep.title)}</h3>${COPY(ep,"story-copy")}<p class="story-lead">${esc((ep.lead||"").replace(/\n+/g,""))}${DRAFT(ep.draft)}</p>
+      <h3 class="story-title"><span class="sr">${epNo(ep)} </span>${esc(ep.title)}</h3>${COPY(ep,"story-copy")}<p class="story-lead">${esc((ep.lead||"").replace(/\n+/g,""))}${DRAFT(ep.draft)}</p>
       ${pls.length?`<p class="story-places">登場スポット：${pls.map(p=>esc(p.name)).join("、")}</p>`:""}
       <span class="story-more">エピソードを見る<i aria-hidden="true">→</i></span></div></a></article>`;
 }
 // トップページには最新 homeEpisodes 本だけ表示（残りは「すべてのエピソード」から）
 const HOME_LIMIT=Math.max(1,SITE.homeEpisodes||4);
 document.getElementById("storyGrid").innerHTML=EPISODES_NEW.slice(0,HOME_LIMIT).map(storyCard).join("");
-document.querySelectorAll("[data-ep-count]").forEach(el=>el.textContent=`全${SITE.episodes.length}話`);
+document.querySelectorAll("[data-ep-count]").forEach(el=>el.textContent=epCount());
 
 /* =========================================================
    PLACES
@@ -551,7 +558,7 @@ pg.innerHTML=SITE.places.map(p=>{
   <figure class="frame" data-scene="${p.scene}" data-seed="pl-${p.id}" data-src="${esc(p.image)}" data-alt="${esc(p.imageAlt||p.name)}" data-keep="${esc((p.imageKeep||[]).join(","))}"></figure>
   <div class="place-meta"><span class="place-no" aria-label="スポット番号">${p.no}</span><span class="place-cat">${CAT[p.cat].en} <span class="cat-ja">／${CAT[p.cat].ja}</span></span>
   <h3>${esc(p.name)}</h3>${p.nameEn?`<p class="place-en">${esc(p.nameEn)}</p>`:""}<p class="place-desc">${esc(firstPara(p.desc))}${DRAFT(p.draft)}</p>
-  ${eps.length?`<p class="place-ep">${eps.map(e=>`EP.${e.no}「${esc(e.title)}」`).join(" / ")}に登場</p>`:""}</div></a></article>`}).join("")
+  ${eps.length?`<p class="place-ep">${eps.map(e=>`${epNo(e)}「${esc(e.title)}」`).join(" / ")}に登場</p>`:""}</div></a></article>`}).join("")
   +`<p class="place-empty" id="placeEmpty" hidden>このカテゴリのスポットは、取材をしたあとに追加していきます。<br>おすすめの場所があれば、<a href="#join">情報募集</a>から教えてください。</p>`;
 // スポットが0件のカテゴリはボタンを出さない（スポットを追加すると自動で表示される）
 fl.innerHTML=SITE.categories.filter(c=>c.id==="ALL"||catCount(c.id)>0).map((c,i)=>`<button class="fbtn" data-f="${c.id}" aria-pressed="${i===0}"><b>${c.en}<sup>${catCount(c.id)}</sup></b><small>${c.ja}</small></button>`).join("");
@@ -588,7 +595,7 @@ function buildMapSVG(){
   s+=`<path d="M0 290 C 140 300, 230 350, 330 345 S 480 370, 540 380 S 760 420, 1000 450" fill="none" stroke="#A3B8BE" stroke-width="5"/>`;
   s+=`<rect x="455" y="330" width="150" height="150" rx="40" fill="#D2D3CA"/>`;
   // 物語の順路（エピソード順にスポットを結ぶ点線）
-  const pts=SITE.episodes.flatMap(e=>(e.places||[]).map(id=>PL[id])).filter(Boolean).map(p=>[p.schematic[0]*10,p.schematic[1]*8]);
+  const pts=NUMBERED.flatMap(e=>(e.places||[]).map(id=>PL[id])).filter(Boolean).map(p=>[p.schematic[0]*10,p.schematic[1]*8]);
   if(pts.length>1)s+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#111719" stroke-width="1.6" stroke-dasharray="2 7" stroke-linecap="round"/>`;
   s+=`<g transform="translate(940 70)"><circle r="22" fill="none" stroke="#111719" stroke-width="1"/><path d="M0 -15 L5 4 L0 0 L-5 4Z" fill="#111719"/><text y="-28" text-anchor="middle" font-family="Archivo, sans-serif" font-size="12" font-weight="600" fill="#111719">N</text></g>`;
   return s+`</svg>`;
@@ -616,11 +623,14 @@ function factsHTML(p){
   if(eps.length){
     // 登場回が多いスポットでも長くならないよう、新しい3話まで表示
     const recent=[...eps].reverse().slice(0,3), more=eps.length-recent.length;
-    rows.push(`<dt>登場</dt><dd>${recent.map(e=>`<a href="#${e.id}" data-open="${e.id}">EP.${e.no}「${esc(e.title)}」</a>`).join("<br>")}${more>0?`<br><span class="muted">ほか${more}話</span>`:""}</dd>`);
+    rows.push(`<dt>登場</dt><dd>${recent.map(e=>`<a href="#${e.id}" data-open="${e.id}">${epNo(e)}「${esc(e.title)}」</a>`).join("<br>")}${more>0?`<br><span class="muted">ほか${more}話</span>`:""}</dd>`);
   }
   const note=p.checkedAt?`<p class="facts-note">掲載情報は${fmtDate(p.checkedAt)}時点のものです。訪問前に公式情報もご確認ください。</p>`:"";
   const notice=p.notice?`<p class="facts-note">${esc(p.notice)}</p>`:"";
-  return (rows.length?`<dl class="facts">${rows.join("")}</dl>`:"")+note+notice;
+  // 季節のお知らせ：from〜until の期間だけ表示し、期限が過ぎたら自動で消える（古い情報を残さない）
+  const today=new Date().toISOString().slice(0,10);
+  const seasonal=(p.seasonal||[]).filter(n=>(!n.from||today>=n.from)&&(!n.until||today<=n.until)).map(n=>`<p class="facts-note">${esc(n.text)}${n.url?` <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.label||"公式のお知らせ")} ↗</a>`:""}</p>`).join("");
+  return (rows.length?`<dl class="facts">${rows.join("")}</dl>`:"")+note+notice+seasonal;
 }
 function gmapsBtn(p,cls="btn solid"){
   const u=gmapsURL(p);
@@ -670,22 +680,25 @@ const baseTitle=document.title;let lastFocus=null;
 function phrase(t){ return esc(t).replace(/([、，,])/g, "$1<wbr>").replace(/ /g, " <wbr>"); }
 function COPY(ep,cls){ return ep.copy ? `<p class="${cls}">「${phrase(ep.copy)}」</p>` : ""; }
 function watchBtns(ep){
-  const tt=ep.tiktok||SITE.links.tiktok, ig=ep.instagram||SITE.links.instagram;
+  // instagram: null は「投稿なし」→ ボタンを出さない（"" の間はアカウントページを開く）
+  const tt=ep.tiktok||SITE.links.tiktok, ig=ep.instagram===null?null:(ep.instagram||SITE.links.instagram);
   return `<div class="watch">
-    <a class="btn-light" href="${esc(tt)}" target="_blank" rel="noopener" aria-label="EP.${ep.no} ${esc(ep.title)} をTikTokで見る（新しいタブで開きます）">TikTokで動画を見る<i aria-hidden="true">↗</i></a>
-    <a class="btn-ghost" href="${esc(ig)}" target="_blank" rel="noopener" aria-label="EP.${ep.no} ${esc(ep.title)} をInstagramで見る（新しいタブで開きます）">Instagramで動画を見る<i aria-hidden="true">↗</i></a></div>
+    <a class="btn-light" href="${esc(tt)}" target="_blank" rel="noopener" aria-label="${epNo(ep)} ${esc(ep.title)} をTikTokで見る（新しいタブで開きます）">TikTokで動画を見る<i aria-hidden="true">↗</i></a>
+    ${ig?`<a class="btn-ghost" href="${esc(ig)}" target="_blank" rel="noopener" aria-label="${epNo(ep)} ${esc(ep.title)} をInstagramで見る（新しいタブで開きます）">Instagramで動画を見る<i aria-hidden="true">↗</i></a>`:""}</div>
 `;
 }
 function storySheet(ep){
-  const i=SITE.episodes.indexOf(ep), prev=SITE.episodes[i-1], next=SITE.episodes[i+1];
+  // 前後の移動は通常回どうし。番外編は「関連エピソード」で元の回とつなぐ
+  const i=NUMBERED.indexOf(ep), prev=i<0?null:NUMBERED[i-1], next=i<0?null:NUMBERED[i+1];
+  const rel=[...(ep.related||[]).map(id=>EP[id]),...SPECIALS.filter(s=>(s.related||[]).includes(ep.id))].filter(Boolean);
   const pls=(ep.places||[]).map(id=>PL[id]).filter(Boolean);
   return `<article class="sd wrap">
     <figure class="frame poster sd-poster" data-scene="${ep.scene}" data-seed="${ep.id}" data-src="${esc(ep.image)}" data-alt="${esc(ep.imageAlt||ep.title)}" data-keep="${esc((ep.imageKeep||[]).join(","))}">
-      <div class="poster-ui" aria-hidden="true"><span class="p-ep">EP.${ep.no}</span><span class="p-tags">${PH(ep.image)}</span>${posterTitle(ep)}<span class="p-credit">NAKASHIBETSU URASHIMA STORY<br>EPISODE ${ep.no}${ep.titleEn?` — ${esc(ep.titleEn)}`:""}</span></div>
+      <div class="poster-ui" aria-hidden="true"><span class="p-ep">${epBig(ep)}</span><span class="p-tags">${SPB(ep)}${PH(ep.image)}</span>${posterTitle(ep)}<span class="p-credit">NAKASHIBETSU URASHIMA STORY<br>${epCredit(ep)}${ep.titleEn?` — ${esc(ep.titleEn)}`:""}</span></div>
     </figure>
     <div class="sd-text">
       <p class="story-cat"><span>${esc(ep.category)}</span>${esc(ep.categoryJa)}${ep.published?`<em>${fmtDate(ep.published)}</em>`:""}</p>
-      <h2 class="sd-title" id="sheetTitle"><span class="sd-no">EP.${ep.no}</span>${esc(ep.title)}</h2>
+      <h2 class="sd-title" id="sheetTitle"><span class="sd-no">${epNo(ep)}</span>${esc(ep.title)}</h2>
       ${ep.titleEn?`<p class="sd-en">${esc(ep.titleEn)}</p>`:""}
       ${COPY(ep,"sd-copy")}
       <p class="sd-lead">${(ep.lead||"").split(/\n+/).map(esc).join("<br>")}${DRAFT(ep.draft)}</p>
@@ -694,11 +707,15 @@ function storySheet(ep){
       <ul class="sd-places">${pls.map(p=>`<li><a href="#spot-${p.id}" data-open="spot-${p.id}">
         <figure class="frame" data-scene="${p.scene}" data-seed="pl-${p.id}" data-src="${esc(p.image)}" data-alt="${esc(p.imageAlt||p.name)}" data-keep="${esc((p.imageKeep||[]).join(","))}"></figure>
         <span><b>${p.no}</b><strong>${esc(p.name)}</strong><small>${CAT[p.cat].en}</small></span><i aria-hidden="true">→</i></a></li>`).join("")}</ul>`:""}
-      <a class="sd-all" href="#episodes" data-open="episodes">すべてのエピソード<span>全${SITE.episodes.length}話</span><i aria-hidden="true">→</i></a>
-      <nav class="sd-nav" aria-label="ほかのエピソード">
-        ${prev?`<a href="#${prev.id}" data-open="${prev.id}"><small>← PREV</small>EP.${prev.no} ${esc(prev.title)}</a>`:"<span></span>"}
-        ${next?`<a class="r" href="#${next.id}" data-open="${next.id}"><small>NEXT →</small>EP.${next.no} ${esc(next.title)}</a>`:`<span class="r sd-soon"><small>NEXT</small>次回をお楽しみに</span>`}
-      </nav>
+      ${rel.length?`<h3 class="sd-h">RELATED<span>関連エピソード</span></h3>
+      <ul class="sd-places">${rel.map(r=>`<li><a href="#${r.id}" data-open="${r.id}">
+        <figure class="frame" data-scene="${r.scene}" data-seed="rel-${r.id}" data-src="${esc(r.image)}" data-alt="${esc(r.imageAlt||r.title)}" data-keep="${esc((r.imageKeep||[]).join(","))}"></figure>
+        <span><b>${r.special?"SP":esc(r.no)}</b><strong>${esc(r.title)}</strong><small>${r.special?"SPECIAL EPISODE":"EPISODE "+esc(r.no)}</small></span><i aria-hidden="true">→</i></a></li>`).join("")}</ul>`:""}
+      <a class="sd-all" href="#episodes" data-open="episodes">すべてのエピソード<span>${epCount()}</span><i aria-hidden="true">→</i></a>
+      ${ep.special?"":`<nav class="sd-nav" aria-label="ほかのエピソード">
+        ${prev?`<a href="#${prev.id}" data-open="${prev.id}"><small>← PREV</small>${epNo(prev)} ${esc(prev.title)}</a>`:"<span></span>"}
+        ${next?`<a class="r" href="#${next.id}" data-open="${next.id}"><small>NEXT →</small>${epNo(next)} ${esc(next.title)}</a>`:`<span class="r sd-soon"><small>NEXT</small>次回をお楽しみに</span>`}
+      </nav>`}
     </div></article>`;
 }
 function spotSheet(p){
@@ -718,7 +735,7 @@ function spotSheet(p){
       </div>
     </div>
     ${eps.length?`<div class="wrap"><h3 class="sd-h">EPISODES<span>この場所が登場するエピソード</span></h3>
-    <ul class="spd-eps">${[...eps].reverse().map(e=>`<li><a href="#${e.id}" data-open="${e.id}"><figure class="frame poster" data-scene="${e.scene}" data-seed="${e.id}" data-src="${esc(e.image)}" data-alt="${esc(e.imageAlt||e.title)}" data-keep="${esc((e.imageKeep||[]).join(","))}"><div class="poster-ui" aria-hidden="true"><span class="p-ep">EP.${e.no}</span></div></figure><strong>${esc(e.title)}</strong><small>エピソードを見る →</small></a></li>`).join("")}</ul></div>`:""}
+    <ul class="spd-eps">${[...eps].reverse().map(e=>`<li><a href="#${e.id}" data-open="${e.id}"><figure class="frame poster" data-scene="${e.scene}" data-seed="${e.id}" data-src="${esc(e.image)}" data-alt="${esc(e.imageAlt||e.title)}" data-keep="${esc((e.imageKeep||[]).join(","))}"><div class="poster-ui" aria-hidden="true"><span class="p-ep">${epBig(e)}</span><span class="p-tags">${SPB(e)}</span></div></figure><strong>${esc(e.title)}</strong><small>エピソードを見る →</small></a></li>`).join("")}</ul></div>`:""}
   </article>`;
 }
 /* すべてのエピソード（アーカイブ）— 本数が増えても1画面で探せる一覧 */
@@ -727,7 +744,7 @@ function archiveSheet(){
   return `<section class="arc wrap">
     <header class="arc-head">
       <div><p class="eyebrow">All episodes</p><h2 class="display" id="sheetTitle">All<br>Stories</h2></div>
-      <p class="catch">すべてのエピソード<span class="arc-count">全${SITE.episodes.length}話</span></p>
+      <p class="catch">すべてのエピソード<span class="arc-count">${epCount()}</span></p>
     </header>
     <div class="arc-filters" role="group" aria-label="カテゴリで絞り込む">
       <button class="arc-f" data-c="ALL" aria-pressed="true">ALL<small>すべて</small></button>
@@ -735,9 +752,9 @@ function archiveSheet(){
     </div>
     <ol class="arc-grid">${EPISODES_NEW.map(e=>`<li data-c="${esc(e.category)}"><a href="#${e.id}" data-open="${e.id}">
       <figure class="frame poster" data-scene="${e.scene}" data-seed="${e.id}" data-src="${esc(e.image)}" data-alt="${esc(e.imageAlt||e.title)}" data-keep="${esc((e.imageKeep||[]).join(","))}">
-        <div class="poster-ui" aria-hidden="true"><span class="p-ep">EP.${e.no}</span><span class="p-tags">${e===LATEST?'<span class="p-badge">LATEST</span>':""}${PH(e.image)}</span></div>
+        <div class="poster-ui" aria-hidden="true"><span class="p-ep">${epBig(e)}</span><span class="p-tags">${e===LATEST?'<span class="p-badge">LATEST</span>':""}${SPB(e)}${PH(e.image)}</span></div>
       </figure>
-      <span class="arc-meta"><small>${esc(e.category)}　${esc(e.categoryJa)}</small><strong><span class="sr">EP.${e.no} </span>${esc(e.title)}</strong>${COPY(e,"arc-copy")}${e.published?`<small class="arc-date">${fmtDate(e.published)}</small>`:""}</span></a></li>`).join("")}</ol>
+      <span class="arc-meta"><small>${esc(e.category)}　${esc(e.categoryJa)}</small><strong><span class="sr">${epNo(e)} </span>${esc(e.title)}</strong>${COPY(e,"arc-copy")}${e.published?`<small class="arc-date">${fmtDate(e.published)}</small>`:""}</span></a></li>`).join("")}</ol>
   </section>`;
 }
 sheetBody.addEventListener("click",e=>{
@@ -751,7 +768,7 @@ let sheetIsOpen=false;
 function openSheet(token,push=true){
   let html,kind,title,theme;
   if(token==="episodes"){html=archiveSheet();kind=`ALL EPISODES — ${SITE.episodes.length}`;title="すべてのエピソード";theme="dark"}
-  else if(EP[token]){const e=EP[token];html=storySheet(e);kind=`STORY — EP.${e.no}`;title=`EP.${e.no} ${e.title}`;theme="dark"}
+  else if(EP[token]){const e=EP[token];html=storySheet(e);kind=`STORY — ${epNo(e)}`;title=`${epNo(e)} ${e.title}`;theme="dark"}
   else if(token.startsWith("spot-")&&PL[token.slice(5)]){const p=PL[token.slice(5)];html=spotSheet(p);kind=`PLACE — No.${p.no}`;title=p.name;theme="light"}
   else return false;
   const wasOpen=sheetIsOpen;sheetIsOpen=true;

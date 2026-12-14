@@ -92,6 +92,19 @@ a{color:var(--moss)}
     add(robots && robots.includes(here + "sitemap.xml") ? "ok" : (isLocal ? "info" : "ng"), "robots.txt の Sitemap 行", robots ? `<code>${esc((robots.match(/Sitemap:.*/) || [""])[0])}</code>` : "robots.txt がありません");
     add(sitemap && sitemap.includes(`<loc>${here}</loc>`) ? "ok" : (isLocal ? "info" : "ng"), "sitemap.xml の URL", sitemap ? `<code>${esc((sitemap.match(/<loc>(.*?)<\/loc>/) || ["",""])[1])}</code>` : "sitemap.xml がありません");
     add(nf && nf.includes(here) ? "ok" : (isLocal ? "info" : "warn"), "404.html の「サイトに戻る」リンク", nf ? "" : "404.html がありません");
+    /* 検索対策 */
+    try {
+      const ld = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent);
+      const lists = Object.fromEntries(ld["@graph"].filter(g => g["@type"] === "ItemList").map(g => [g["@id"].split("#")[1], g.numberOfItems]));
+      const okc = lists.episodes === SITE.episodes.length && lists.places === SITE.places.length;
+      add(okc ? "ok" : "ng", "検索用の構造化データ（エピソード・スポット）", `構造化データ：エピソード ${lists.episodes ?? 0}件・スポット ${lists.places ?? 0}件 ／ data.js：${SITE.episodes.length}件・${SITE.places.length}件`, okc ? "" : "data.js を更新したあとに <code>python3 tools/build_seo.py</code> を実行してください（構造化データとサイトマップの更新日を作り直します）。");
+    } catch (_) { add("ng", "検索用の構造化データ（エピソード・スポット）", "読み込めません。<code>python3 tools/build_seo.py</code> を実行してください。"); }
+    const lm = sitemap && (sitemap.match(/<lastmod>(.*?)<\/lastmod>/) || [])[1];
+    add(lm ? "info" : "warn", "sitemap.xml の最終更新日", lm ? `<code>${esc(lm)}</code>（内容を更新したら <code>python3 tools/build_seo.py</code> で今日の日付になります）` : "lastmod がありません");
+    add(doc.querySelector('meta[name="robots"][content*="noindex"]') ? "ng" : "ok", "検索エンジンの登録を拒否する設定（noindex）", doc.querySelector('meta[name="robots"][content*="noindex"]') ? "index.html に noindex があります。削除してください。" : "ありません");
+    const gv = (SITE.seo && SITE.seo.googleVerificationFile) || "";
+    if (!gv) add("warn", "Google Search Console の確認ファイル", "未設定。所有権確認用の HTML ファイルを index.html と同じ場所に置き、data.js の <code>seo.googleVerificationFile</code> にファイル名を書いてください（README「検索対策」参照）。");
+    else { const g = await text(gv); add(g && g.includes("google-site-verification") ? "ok" : "ng", "Google Search Console の確認ファイル", `<code>${esc(gv)}</code>` + (g ? "" : "<br>公開されていません。ファイルを削除・移動していないか確認してください（消すと所有権の確認が外れます）。")); }
   }
 
   /* ---------- 2. 共通ファイル ---------- */

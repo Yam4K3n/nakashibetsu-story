@@ -136,6 +136,36 @@ seasonal: [{ text: "（お知らせ）", url: "（公式のお知らせのURL）
 
 `links` に設定します。`form`（情報提供フォーム）は、URLを入れたときだけボタンが表示されます（未設定の間は表示しません）。`contact` は制作者の個人サイトのお問い合わせ欄（https://yam4k3n.github.io/Y4maguchi-K3nto/#contact）で、ABOUT の「CREATOR / CONTACT ↗」とフッター PROJECT 欄の「CONTACT ↗」のリンク先です（新しいタブで開きます。空欄にすると2か所とも非表示）。
 
+## 検索対策（SEO）と Google Search Console
+
+### サイトの構成と検索エンジン
+- このサイトは1ページ構成です。エピソード・スポットの詳細（`#ep-12`、`#spot-kaiyodai` など）は同じページ内の表示で、別のURLではありません。そのため sitemap.xml にはトップのURLだけを載せています（存在しないURLは載せないでください）。
+- エピソードやスポットの一覧は JavaScript で表示しています。JavaScript を実行しない検索エンジンにも内容が伝わるよう、index.html の `<head>` に、全エピソード（紹介文・動画URL）と全スポット（紹介文・所在地・公式サイト）の構造化データ（JSON-LD）を入れています。画面の見た目には影響しません。
+- **エピソードやスポットを追加・修正したら、公開前に次を1回実行**してください。構造化データと sitemap.xml の更新日（lastmod）を data.js から作り直します（Python 3 と Node.js が必要）。
+
+  ```
+  python3 tools/build_seo.py
+  ```
+
+  実行し忘れると、check.html の「検索用の構造化データ」が「要修正」になります。
+- robots.txt：検索エンジンが読むのはホストの一番上（`https://yam4k3n.github.io/robots.txt`）だけで、このフォルダの robots.txt は使われません。ほかの GitHub Pages サイトに影響するため、`yam4k3n.github.io` という名前のリポジトリは作らないでください（作っていない現在は、検索エンジンのアクセスは制限されていません）。
+- Google のサイト名（検索結果に出るサイト名）は、ドメイン単位のサイトにしか対応していません。このサイトは `yam4k3n.github.io/nakashibetsu-story/` というフォルダ単位なので、構造化データで「中標津浦島物語」を指定していても、サイト名は「github.io」などと表示される場合があります。ページのタイトルは「中標津浦島物語｜…」と表示されます。
+
+### Google Search Console への登録手順
+1. https://search.google.com/search-console を開き、「プロパティを追加」→「**URL プレフィックス**」を選び、`https://yam4k3n.github.io/nakashibetsu-story/` を入力する（「ドメイン」は github.io の DNS を設定できないため使えません）。
+2. 確認方法で「**HTML ファイル**」を選び、`google○○○○.html` をダウンロードする。
+3. そのファイルを、このリポジトリの **index.html と同じ場所**にアップロードする（`https://yam4k3n.github.io/nakashibetsu-story/google○○○○.html` で開ければOK。反映まで数分かかります）。
+4. Search Console で「確認」を押す。
+5. `assets/js/data.js` の `seo.googleVerificationFile` にファイル名を書いてアップロードする（check.html で公開されているか確認できます）。
+6. 左のメニュー「サイトマップ」で、`sitemap.xml` と入力して送信する（送信するURLは `https://yam4k3n.github.io/nakashibetsu-story/sitemap.xml`）。
+7. 「URL 検査」にトップのURLを入れ、「インデックス登録をリクエスト」を押す（任意）。
+
+### 確認ファイルを消さないために
+- 確認用の HTML ファイルは、**削除すると所有権の確認が外れます**。サイトを更新するときは、ZIP の中身を「Add files via upload」で**上書き**してください（上書きでは、ZIP にない google○○○○.html は消えません）。
+- リポジトリの中身を全部消してから入れ直す更新はしないでください。どうしても全部入れ直すときは、google○○○○.html も一緒にアップロードしてください。
+- 制作側へ更新を依頼するときは、google○○○○.html も渡してもらえれば、以後の ZIP に必ず同梱します。
+- HTML ファイルの代わりに「HTMLタグ」方式を使う場合は、index.html の `<head>` にある案内コメントの下に meta タグを貼ります。
+
 ## 公開手順（GitHub Pages）
 
 1. リポジトリ（例: `nakashibetsu-story`）を作成し、`nakashibetsu-story` フォルダの**中身**（index.html と同じ階層のファイル・フォルダすべて）をアップロード（Add file → Upload files。フォルダごとドラッグできます）
@@ -148,6 +178,7 @@ GitHub Pagesと同じ「/nakashibetsu-story/」配下での配信を再現し、
 
 - EP.01〜EP.10 の登録順、トップは新しい順に4話（10・09・08・07）、「すべてのエピソードを見る」で全10話
 - 各エピソード ⇔ スポット詳細 ⇔ 浦島マップ（ピン10個）の連携
+- （2026-12-14）検索対策：ページタイトル・説明文の見直し、全エピソード・全スポットの構造化データ（tools/build_seo.py で自動生成）、sitemap.xml の更新日、Search Console の確認ファイルの扱い（「検索対策（SEO）と Google Search Console」参照）
 - （2026-12-14）制作者へのお問い合わせ導線を追加：ABOUT の STORYTELLER の下に「CREATOR / CONTACT ↗」、フッターの PROJECT 欄に「CONTACT ↗」（リンク先は制作者の個人サイトのお問い合わせ欄）
 - （2026-12-13）EP.12「むらかみうどん」（12番目のスポット）と、初の番外編 SPECIAL EPISODE「冬の開陽台」を追加。番外編は話数に数えず（EP.13 にしない）、トップは SPECIAL→EP.12→11→10、全作品一覧は「全12話＋番外編1」。開陽台のスポットに EP.03 と番外編の2作品と、期限付きの冬季休館のお知らせ
 - （2026-12-01）EP.11「丸山公園」と11番目のスポット「中標津町丸山公園」を追加（トップは EP.11→10→09→08、全話一覧11話、PLACES・マップ11件）。360px以下の画面ではマップのピンを少し小さくし、11個になっても重ならないように

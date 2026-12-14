@@ -114,3 +114,10 @@
   - 古い画像が出るときは、時間をおいてから再度試す（SNS側で画像が保存されているため）
 - [ ] PROLOGUE の空港の看板「中標津空港」・防風林の木立・ABOUT の冬の木立が、スマホ縦・横とPCで切れていない
 - [ ] check.html で「要修正」が 0 件
+
+## 検索対策（Google Search Console）
+- [ ] エピソード・スポットを更新したら `python3 tools/build_seo.py` を実行した（check.html の「検索用の構造化データ」が OK）
+- [ ] Search Console に URL プレフィックス `https://yam4k3n.github.io/nakashibetsu-story/` を追加し、HTML ファイルで所有権を確認した
+- [ ] 確認用の `google○○○○.html` を index.html と同じ場所に置き、data.js の `seo.googleVerificationFile` に名前を書いた（以後の更新でも削除しない）
+- [ ] Search Console の「サイトマップ」に `https://yam4k3n.github.io/nakashibetsu-story/sitemap.xml` を送信した
+- [ ] （任意）リポジトリに残っている、今は使っていない古い画像（`assets/img/media/prologue-airport.webp`・`prologue-shelterbelt.webp`）を GitHub 上で削除した

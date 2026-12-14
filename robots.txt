@@ -1,3 +1,9 @@
+# 中標津浦島物語（GitHub Pages のプロジェクトサイト）
+# 注意：検索エンジンが読む robots.txt は https://yam4k3n.github.io/robots.txt（ホストの一番上）だけです。
+# このフォルダ（/nakashibetsu-story/robots.txt）の内容は検索エンジンには使われません。
+# サイトマップは Google Search Console から直接送信してください：
+#   https://yam4k3n.github.io/nakashibetsu-story/sitemap.xml
+# ほかの GitHub Pages サイトに影響しないよう、ここではアクセスを制限しません。
 User-agent: *
 Allow: /
 

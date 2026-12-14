@@ -442,3 +442,12 @@ PC 1440／1280、iPad 1024×1366、タブレット 768、iPhone SE 375／iPhone 
 - 既存機能の自動テスト：537項目合格（残り3項目は比較用データの基準ずれで、データは contact 以外前回と同一であることを差分で確認）。JOIN は前回と画素単位で同一
 
 未確認：実機の iPhone（Safari）・Android（Chrome）、Safari（WebKit）、Firefox。
+
+## 2026-12-14（検索対策）
+
+- 変更は index.html の `<head>`（タイトル・説明文・robots・構造化データ）、sitemap.xml、robots.txt のコメント、check.html の確認項目、data.js の `seo` 設定、tools/build_seo.py の追加のみ。本文（body）は前回と同一
+- 既存機能の自動テスト：540/540 合格（12画面幅）。ABOUT・JOIN・フッターは前回と画素単位で同一
+- 構造化データ：JSON として正しく読める。エピソード13件（通常12＋番外編1）・スポット12件。JavaScript なしの HTML にも全エピソードの紹介文・全スポットの所在地が含まれる
+- noindex：index.html になし（404.html・check.html のみ。意図どおり）
+- check.html：要修正 0。確認ファイル（seo.googleVerificationFile）の有無の判定も動作確認済み
+- 未確認：Google のリッチリザルト テスト／Search Console での実際の読み取り（公開後に Search Console の「URL 検査」で確認してください）、実機の iPhone・Android、Safari、Firefox

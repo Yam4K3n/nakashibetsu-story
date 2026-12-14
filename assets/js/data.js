@@ -30,6 +30,14 @@ const SITE = {
     contact: "https://yam4k3n.github.io/Y4maguchi-K3nto/#contact"    // 制作者（山口健斗）の個人サイトのお問い合わせ欄。ABOUT の CREATOR / CONTACT とフッターの CONTACT のリンク先。空欄にすると両方とも非表示
   },
 
+  /* 検索対策（Google Search Console）
+     googleVerificationFile : Search Console の所有権確認用 HTML ファイルの名前（例: "google1234abcd.html"）。
+                              ファイルは index.html と同じ場所に置き、以後のアップロードでも消さないでください。
+                              ここに名前を書いておくと、check.html でファイルが公開されているかを確認できます */
+  seo: {
+    googleVerificationFile: ""
+  },
+
   /* ページ固定の写真・映像（パスを入れるだけで差し替わります） */
   media: {
     hero: {
